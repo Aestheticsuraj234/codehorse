@@ -390,5 +390,5 @@ This project is private and proprietary.
 ---
 
 <div align="center">
-  Made with ❤️ by the CodeHorse team
+  Made with ❤️ by the Suraj Jha
 </div>
