@@ -2,6 +2,11 @@ import { pineconeIndex } from "@/lib/pinecone";
 import { embed } from "ai";
 import { google } from "@ai-sdk/google";
 
+/**
+ * Generates a vector embedding for text using Google's text-embedding-004 model
+ * @param {string} text - The text to generate an embedding for
+ * @returns {Promise<number[]>} Vector embedding array
+ */
 export async function generateEmbedding(text:string) {
     const {embedding} = await embed({
         model:google.textEmbeddingModel("text-embedding-004"),
@@ -12,6 +17,13 @@ export async function generateEmbedding(text:string) {
 }
 
 
+/**
+ * Indexes a codebase by generating embeddings for all files and storing them in Pinecone
+ * Files are truncated to 8000 characters to fit within embedding model limits
+ * @param {string} repoId - Repository identifier (format: "owner/repo")
+ * @param {Array<{path: string, content: string}>} files - Array of file paths and contents
+ * @returns {Promise<void>}
+ */
 export async function indexCodebase(repoId:string , files:{path:string; content:string}[]) {
     const vectors = [];
 
@@ -52,6 +64,13 @@ export async function indexCodebase(repoId:string , files:{path:string; content:
 }
 
 
+/**
+ * Retrieves relevant codebase context using vector similarity search
+ * @param {string} query - The search query to find relevant code
+ * @param {string} repoId - Repository identifier (format: "owner/repo")
+ * @param {number} topK - Number of top results to return (default: 5)
+ * @returns {Promise<string[]>} Array of relevant code snippets from the codebase
+ */
 export async function retrieveContext(query:string , repoId:string , topK:number=5) {
     const embedding = await generateEmbedding(query);
 

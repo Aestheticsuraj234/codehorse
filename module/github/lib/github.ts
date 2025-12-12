@@ -2,12 +2,12 @@ import { Octokit } from "octokit";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/db";
 import { headers } from "next/headers";
-import { types } from "util";
 
 
 /**
- * Gettting the github access token
- * 
+ * Retrieves the GitHub access token for the authenticated user
+ * @returns {Promise<string>} The GitHub access token
+ * @throws {Error} If the user is not authenticated or no GitHub token is found
  */
 
 export const getGithubToken = async () => {
@@ -33,6 +33,12 @@ export const getGithubToken = async () => {
     return account.accessToken;
 }
 
+/**
+ * Fetches GitHub contribution calendar data for a user
+ * @param {string} token - GitHub access token
+ * @param {string} username - GitHub username
+ * @returns {Promise<any>} Contribution calendar data including weeks and total contributions, or null on error
+ */
 export async function fetchUserContribution(token: string, username: string) {
     const octokit = new Octokit({ auth: token });
 
@@ -71,6 +77,12 @@ export async function fetchUserContribution(token: string, username: string) {
 }
 
 
+/**
+ * Fetches repositories for the authenticated user
+ * @param {number} page - Page number for pagination (default: 1)
+ * @param {number} perPage - Number of repositories per page (default: 10)
+ * @returns {Promise<any>} Array of repository data from GitHub API
+ */
 export const getRepositories = async (page: number = 1, perPage: number = 10) => {
     const token = await getGithubToken();
     const octokit = new Octokit({ auth: token });
@@ -88,6 +100,13 @@ export const getRepositories = async (page: number = 1, perPage: number = 10) =>
 }
 
 
+/**
+ * Creates a GitHub webhook for a repository to receive pull request events
+ * @param {string} owner - Repository owner (username or organization)
+ * @param {string} repo - Repository name
+ * @returns {Promise<any>} Webhook data if created, or existing webhook if already exists
+ * @throws {Error} If webhook creation fails
+ */
 export const createWebhook = async (owner: string, repo: string) => {
     const token = await getGithubToken();
     const octokit = new Octokit({ auth: token });
@@ -118,6 +137,12 @@ export const createWebhook = async (owner: string, repo: string) => {
 }
 
 
+/**
+ * Deletes a GitHub webhook for a repository
+ * @param {string} owner - Repository owner (username or organization)
+ * @param {string} repo - Repository name
+ * @returns {Promise<boolean>} True if webhook was deleted, false if not found
+ */
 export const deleteWebhook = async (owner: string, repo: string) => {
     const token = await getGithubToken();
     const octokit = new Octokit({ auth: token });
@@ -151,6 +176,15 @@ export const deleteWebhook = async (owner: string, repo: string) => {
 }
 
 
+/**
+ * Recursively fetches all file contents from a GitHub repository
+ * Filters out binary files (images, archives, etc.)
+ * @param {string} token - GitHub access token
+ * @param {string} owner - Repository owner (username or organization)
+ * @param {string} repo - Repository name
+ * @param {string} path - Starting path in the repository (default: root)
+ * @returns {Promise<Array<{path: string, content: string}>>} Array of file paths and their contents
+ */
 export async function getRepoFileContents(
     token: string,
     owner: string,
@@ -211,6 +245,14 @@ export async function getRepoFileContents(
 }
 
 
+/**
+ * Fetches pull request diff, title, and description from GitHub
+ * @param {string} token - GitHub access token
+ * @param {string} owner - Repository owner (username or organization)
+ * @param {string} repo - Repository name
+ * @param {number} prNumber - Pull request number
+ * @returns {Promise<{diff: string, title: string, description: string}>} PR data including diff
+ */
 export async function getPullRequestDiff(
     token:string,
     owner:string,
@@ -241,6 +283,15 @@ export async function getPullRequestDiff(
     }
 }
 
+/**
+ * Posts an AI-generated code review as a comment on a GitHub pull request
+ * @param {string} token - GitHub access token
+ * @param {string} owner - Repository owner (username or organization)
+ * @param {string} repo - Repository name
+ * @param {number} prNumber - Pull request number
+ * @param {string} review - The review content to post
+ * @returns {Promise<void>}
+ */
 export async function postReviewComment(
     token:string,
     owner:string,

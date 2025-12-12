@@ -1,6 +1,12 @@
 import { reviewPullRequest } from "@/module/ai/actions";
 import { NextResponse, NextRequest } from "next/server";
 
+/**
+ * GitHub webhook endpoint for processing repository events
+ * Handles pull request events (opened, synchronize) and triggers AI reviews
+ * @param {NextRequest} req - The incoming request with GitHub webhook payload
+ * @returns {Promise<NextResponse>} Response indicating event processing status
+ */
 export async function POST(req: NextRequest) {
     try {
         const body = await req.json();
@@ -27,9 +33,7 @@ export async function POST(req: NextRequest) {
 
         }
 
-        // TODO: HANDLE LATER
-
-        return NextResponse.json({ message: "Event Processes" }, { status: 200 })
+        return NextResponse.json({ message: "Event processed" }, { status: 200 })
     } catch (error) {
         console.error("Error processing webhook:", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });

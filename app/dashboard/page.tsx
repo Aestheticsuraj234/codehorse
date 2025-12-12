@@ -4,8 +4,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts"
 import { GitCommit, GitPullRequest, MessageSquare, GitBranch } from "lucide-react"
 import { useQuery } from '@tanstack/react-query';
-import { getDashboardStats, getMonthlyActivity } from '@/module/dashbard/actions';
-import ContributionGraph from '@/module/dashbard/components/contribution-graph';
+import { getDashboardStats, getMonthlyActivity } from '@/module/dashboard/actions';
+import ContributionGraph from '@/module/dashboard/components/contribution-graph';
 import { Spinner } from '@/components/ui/spinner';
 
 const MainPage = () => {

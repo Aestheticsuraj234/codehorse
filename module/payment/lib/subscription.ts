@@ -2,10 +2,20 @@
 
 import prisma from "@/lib/db";
 
+/**
+ * Subscription tier types
+ */
 export type SubscriptionTier = "FREE" | "PRO";
+
+/**
+ * Subscription status types
+ */
 export type SubscriptionStatus = "ACTIVE" | "CANCELED" | "EXPIRED";
 
 
+/**
+ * User limits interface representing subscription-based restrictions
+ */
 export interface UserLimits {
     tier: SubscriptionTier;
     repositories: {
@@ -34,6 +44,11 @@ const TIER_LIMITS = {
 } as const;
 
 
+/**
+ * Gets the subscription tier for a user
+ * @param {string} userId - The user ID
+ * @returns {Promise<SubscriptionTier>} The user's subscription tier (defaults to FREE)
+ */
 export async function getUserTier(userId: string): Promise<SubscriptionTier> {
     const user = await prisma.user.findUnique({
         where: { id: userId },
@@ -43,6 +58,11 @@ export async function getUserTier(userId: string): Promise<SubscriptionTier> {
     return (user?.subscriptionTier as SubscriptionTier) || "FREE";
 }
 
+/**
+ * Gets or creates user usage record
+ * @param {string} userId - The user ID
+ * @returns {Promise<any>} User usage record with repository and review counts
+ */
 async function getUserUsage(userId: string) {
     let usage = await prisma.userUsage.findUnique({
         where: { userId },
@@ -61,6 +81,11 @@ async function getUserUsage(userId: string) {
     return usage;
 }
 
+/**
+ * Checks if a user can connect a new repository based on their subscription tier
+ * @param {string} userId - The user ID
+ * @returns {Promise<boolean>} True if user can connect a repository, false otherwise
+ */
 export async function canConnectRepository(userId: string): Promise<boolean> {
     const tier = await getUserTier(userId);
 
@@ -75,6 +100,12 @@ export async function canConnectRepository(userId: string): Promise<boolean> {
 }
 
 
+/**
+ * Checks if a user can create a review for a repository based on their subscription tier
+ * @param {string} userId - The user ID
+ * @param {string} repositoryId - The repository ID
+ * @returns {Promise<boolean>} True if user can create a review, false otherwise
+ */
 export async function canCreateReview(
     userId: string,
     repositoryId: string
@@ -94,7 +125,10 @@ export async function canCreateReview(
 }
 
 /**
- * Increment repository count for user
+ * Increments the repository count for a user
+ * Creates a usage record if it doesn't exist
+ * @param {string} userId - The user ID
+ * @returns {Promise<void>}
  */
 export async function incrementRepositoryCount(userId: string): Promise<void> {
     await prisma.userUsage.upsert({
@@ -112,6 +146,12 @@ export async function incrementRepositoryCount(userId: string): Promise<void> {
     });
 }
 
+/**
+ * Decrements the repository count for a user
+ * Ensures count doesn't go below 0
+ * @param {string} userId - The user ID
+ * @returns {Promise<void>}
+ */
 export async function decrementRepositoryCount(userId: string): Promise<void> {
     const usage = await getUserUsage(userId);
 
@@ -123,6 +163,12 @@ export async function decrementRepositoryCount(userId: string): Promise<void> {
     });
 }
 
+/**
+ * Increments the review count for a specific repository
+ * @param {string} userId - The user ID
+ * @param {string} repositoryId - The repository ID
+ * @returns {Promise<void>}
+ */
 export async function incrementReviewCount(
     userId: string,
     repositoryId: string
@@ -140,6 +186,11 @@ export async function incrementReviewCount(
     });
 }
 
+/**
+ * Gets comprehensive user limits including repositories and reviews per repository
+ * @param {string} userId - The user ID
+ * @returns {Promise<UserLimits>} Complete user limits object with current usage and limits
+ */
 export async function getRemainingLimits(userId: string): Promise<UserLimits> {
     const tier = await getUserTier(userId);
     const usage = await getUserUsage(userId);
@@ -174,6 +225,14 @@ export async function getRemainingLimits(userId: string): Promise<UserLimits> {
     return limits;
 }
 
+/**
+ * Updates the user's subscription tier and status
+ * @param userId - The user ID to update
+ * @param tier - The subscription tier (FREE or PRO)
+ * @param status - The subscription status (ACTIVE, CANCELED, or EXPIRED)
+ * @param polarSubscriptionId - Optional Polar subscription ID to associate with the user
+ * @throws {Error} If the user update fails
+ */
 export async function updateUserTier(
     userId: string,
     tier: SubscriptionTier,
@@ -185,12 +244,18 @@ export async function updateUserTier(
         data: {
             subscriptionTier: tier,
             subscriptionStatus: status,
-          
+            ...(polarSubscriptionId && { polarSubscriptionId }),
         },
     });
 }
 
 
+/**
+ * Updates the Polar customer ID for a user
+ * @param {string} userId - The user ID
+ * @param {string} polarCustomerId - The Polar customer ID
+ * @returns {Promise<void>}
+ */
 export async function updatePolarCustomerId(
     userId:string,
     polarCustomerId:string

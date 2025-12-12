@@ -5,6 +5,12 @@ import { generateText } from "ai";
 import { google } from "@ai-sdk/google";
 import prisma from "@/lib/db";
 
+/**
+ * Inngest function to generate an AI code review for a pull request
+ * Uses RAG to retrieve relevant codebase context and generates a comprehensive review
+ * @event pr.review.requested
+ * @concurrency 5 - Processes up to 5 reviews concurrently
+ */
 export const generateReview = inngest.createFunction(
   { id: "generate-review", concurrency: 5 },
   { event: "pr.review.requested" },

@@ -5,6 +5,10 @@ import prisma from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { deleteWebhook } from "@/module/github/lib/github";
 
+/**
+ * Fetches the authenticated user's profile information
+ * @returns {Promise<any>} User profile data or null if not found
+ */
 export async function getUserProfile() {
     try {
         const session = await auth.api.getSession({
@@ -35,6 +39,13 @@ export async function getUserProfile() {
     }
 }
 
+/**
+ * Updates the authenticated user's profile information
+ * @param {Object} data - Profile data to update (name and/or email)
+ * @param {string} [data.name] - New name for the user
+ * @param {string} [data.email] - New email for the user
+ * @returns {Promise<{success: boolean, user?: any, error?: string}>} Update result
+ */
 export async function updateUserProfile(data: { name?: string; email?: string }) {
     try {
         const session = await auth.api.getSession({
@@ -73,6 +84,10 @@ export async function updateUserProfile(data: { name?: string; email?: string })
 
 }
 
+/**
+ * Fetches all repositories connected by the authenticated user
+ * @returns {Promise<Array<any>>} Array of connected repositories, ordered by creation date (newest first)
+ */
 export async function getConnectedRepositories() {
     try {
         const session = await auth.api.getSession({
@@ -105,6 +120,12 @@ export async function getConnectedRepositories() {
     }
 }
 
+/**
+ * Disconnects a repository by deleting the webhook and removing it from the database
+ * @param {string} repositoryId - The repository ID to disconnect
+ * @returns {Promise<{success: boolean, error?: string}>} Disconnect result
+ * @throws {Error} If repository not found or user is not authenticated
+ */
 export async function disconnectRepository(repositoryId: string) {
     try {
         const session = await auth.api.getSession({
@@ -143,6 +164,11 @@ export async function disconnectRepository(repositoryId: string) {
     }
 }
 
+/**
+ * Disconnects all repositories for the authenticated user
+ * Deletes all webhooks and removes all repositories from the database
+ * @returns {Promise<{success: boolean, count?: number, error?: string}>} Disconnect result with count
+ */
 export async function disconnectAllRepositories() {
     try {
         const session = await auth.api.getSession({

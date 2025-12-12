@@ -4,8 +4,15 @@ import { ActivityCalendar } from "react-activity-calendar"
 import { useTheme } from 'next-themes';
 import { useQuery } from '@tanstack/react-query';
 import { getContributionStats } from '../actions';
-// import {getContributionStats} from ""
 
+/**
+ * ContributionGraph Component
+ * 
+ * Displays a GitHub-style contribution calendar showing the user's coding activity
+ * over the past year. Uses react-activity-calendar for visualization.
+ * 
+ * @returns {JSX.Element} The contribution graph component with activity calendar
+ */
 const ContributionGraph = () => {
     const { theme } = useTheme();
     

@@ -5,6 +5,14 @@ import { headers } from "next/headers";
 import { createWebhook, getRepositories } from "@/module/github/lib/github";
 import { inngest } from "@/inngest/client";
 import { canConnectRepository , decrementRepositoryCount , incrementRepositoryCount } from "@/module/payment/lib/subscription";
+
+/**
+ * Fetches GitHub repositories for the authenticated user with connection status
+ * @param {number} page - Page number for pagination (default: 1)
+ * @param {number} perPage - Number of repositories per page (default: 10)
+ * @returns {Promise<Array<any>>} Array of repositories with isConnected flag
+ * @throws {Error} If user is not authenticated
+ */
 export const fetchRepositories = async (page: number = 1, perPage: number = 10) => {
     const session = await auth.api.getSession({
         headers: await headers()
@@ -31,6 +39,15 @@ export const fetchRepositories = async (page: number = 1, perPage: number = 10) 
     }))
 }
 
+/**
+ * Connects a GitHub repository to the user's account
+ * Creates a webhook, stores repository in database, and triggers indexing
+ * @param {string} owner - Repository owner (username or organization)
+ * @param {string} repo - Repository name
+ * @param {number} githubId - GitHub repository ID
+ * @returns {Promise<any>} Webhook data if successful
+ * @throws {Error} If user is not authenticated, limit reached, or webhook creation fails
+ */
 export const connectRepository = async (owner: string, repo: string, githubId: number) => {
 
     const session = await auth.api.getSession({
@@ -41,7 +58,7 @@ export const connectRepository = async (owner: string, repo: string, githubId: n
         throw new Error("Unauthorized")
     }
 
-    // TODO: CHECK IF USER CAN CONNECT MORE REPO
+    // Check if user can connect more repositories based on subscription tier
     const canConnect = await canConnectRepository(session.user.id);
 
     if(!canConnect){

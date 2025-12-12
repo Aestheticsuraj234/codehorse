@@ -6,6 +6,15 @@ import { getPullRequestDiff } from "@/module/github/lib/github";
 
 import { canCreateReview , incrementReviewCount } from "@/module/payment/lib/subscription";
 
+/**
+ * Initiates an AI code review for a pull request
+ * Validates repository connection, checks review limits, and queues the review job
+ * @param {string} owner - Repository owner (username or organization)
+ * @param {string} repo - Repository name
+ * @param {number} prNumber - Pull request number
+ * @returns {Promise<{success: boolean, message: string}>} Success status and message
+ * @throws {Error} If repository not found, review limit reached, or no GitHub token available
+ */
 export async function reviewPullRequest(
   owner: string,
   repo: string,

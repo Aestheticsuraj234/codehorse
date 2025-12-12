@@ -7,7 +7,12 @@ import { headers } from "next/headers";
 import { Octokit } from "octokit";
 import prisma from "@/lib/db";
 
-
+/**
+ * Fetches GitHub contribution statistics for the authenticated user
+ * @returns {Promise<{contributions: Array<{date: string, count: number, level: number}>, totalContributions: number} | null>}
+ * Returns contribution data with dates, counts, and activity levels, or null if unavailable
+ * @throws {Error} If the user is not authenticated
+ */
 export async function getContributionStats() {
     try {
         const session = await auth.api.getSession({
@@ -46,12 +51,18 @@ export async function getContributionStats() {
         }
 
     } catch (error) {
-console.error("Error fetching contribution stats:", error);
-    return null;
+        console.error("Error fetching contribution stats:", error);
+        return null;
     }
 }
 
 
+/**
+ * Fetches comprehensive dashboard statistics for the authenticated user
+ * @returns {Promise<{totalCommits: number, totalPRs: number, totalReviews: number, totalRepos: number}>}
+ * Returns statistics including total commits, PRs, AI reviews, and connected repositories
+ * @throws {Error} If the user is not authenticated
+ */
 export async function getDashboardStats() {
     try {
         const session = await auth.api.getSession({
@@ -65,18 +76,19 @@ export async function getDashboardStats() {
         const token = await getGithubToken();
         const octokit = new Octokit({ auth: token })
 
-        // Get users github username
-
+        // Get user's GitHub username
         const { data: user } = await octokit.rest.users.getAuthenticated()
 
-        // TODO: FETCH TOTAL CONNECTED REPO FROM DB;
-        const totalRepos = 30;
+        // Fetch total connected repositories from database
+        const totalRepos = await prisma.repository.count({
+            where: { userId: session.user.id }
+        });
 
-        //
+        // Fetch contribution calendar for total commits
         const calendar = await fetchUserContribution(token, user.login);
         const totalCommits = calendar?.totalContributions || 0
 
-        // Count prs from database or github
+        // Count PRs from GitHub API
         const { data: prs } = await octokit.rest.search.issuesAndPullRequests({
             q: `author:${user.login} type:pr`,
             per_page: 1
@@ -84,8 +96,14 @@ export async function getDashboardStats() {
 
         const totalPRs = prs.total_count
 
-        // TODO: COUNT AI REVIEWS FROM DATABASE
-        const totalReviews = 44
+        // Count AI reviews from database
+        const totalReviews = await prisma.review.count({
+            where: {
+                repository: {
+                    userId: session.user.id
+                }
+            }
+        });
 
         return {
             totalCommits,
@@ -105,6 +123,12 @@ export async function getDashboardStats() {
     }
 }
 
+/**
+ * Fetches monthly activity data for the last 6 months
+ * @returns {Promise<Array<{name: string, commits: number, prs: number, reviews: number}>>}
+ * Returns an array of monthly activity data with commits, PRs, and reviews
+ * @throws {Error} If the user is not authenticated
+ */
 export async function getMonthlyActivity() {
     try {
         const session = await auth.api.getSession({
@@ -166,27 +190,20 @@ export async function getMonthlyActivity() {
         const sixMonthsAgo = new Date();
         sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
 
-
-        // TODO: REVIEWS'S REAL DATA
-        const generateSampleReviews = () => {
-            const sampleReviews = [];
-            const now = new Date();
-
-            // Generate random reviews over the past 6 months
-            for (let i = 0; i < 45; i++) {
-                const randomDaysAgo = Math.floor(Math.random() * 180); // Random day in last 6 months
-                const reviewDate = new Date(now);
-                reviewDate.setDate(reviewDate.getDate() - randomDaysAgo);
-
-                sampleReviews.push({
-                    createdAt: reviewDate,
-                });
+        // Fetch real reviews from database
+        const reviews = await prisma.review.findMany({
+            where: {
+                repository: {
+                    userId: session.user.id
+                },
+                createdAt: {
+                    gte: sixMonthsAgo
+                }
+            },
+            select: {
+                createdAt: true
             }
-
-            return sampleReviews;
-        };
-
-        const reviews = generateSampleReviews()
+        });
 
         reviews.forEach((review) => {
             const monthKey = monthNames[review.createdAt.getMonth()];

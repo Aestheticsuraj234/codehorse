@@ -28,7 +28,7 @@ model User {
   accounts      Account[]
   repositories  Repository[]
 
-  usuage        UserUsage?
+  usage         UserUsage?
   subscriptionTier  String  @default("FREE")
   subscriptionStatus  String?   //ACTIVE , CANCELLED , EXPIRED
   polarCustomerId     String?      @unique

@@ -4,6 +4,13 @@ import { AppSidebar } from "@/components/app-sidebar"
 import { Separator } from "@/components/ui/separator"
 import { requireAuth } from "@/module/auth/utils/auth-utils"
 
+/**
+ * Dashboard layout component
+ * Provides the main layout structure for all dashboard pages including sidebar navigation
+ * Requires authentication - redirects to login if not authenticated
+ * @param {Object} props - Component props
+ * @param {React.ReactNode} props.children - Child components to render
+ */
 const DashboardLayout = async(
     {children}: {children: React.ReactNode}
 ) => {

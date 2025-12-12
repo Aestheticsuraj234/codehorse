@@ -5,6 +5,11 @@ import { polarClient } from "@/module/payment/config/polar";
 import { polar, checkout, portal, usage, webhooks } from "@polar-sh/better-auth"
 import { updatePolarCustomerId, updateUserTier } from "@/module/payment/lib/subscription";
 
+/**
+ * Better Auth configuration
+ * Handles authentication, GitHub OAuth, and Polar.sh subscription integration
+ * @see https://www.better-auth.com/docs
+ */
 export const auth = betterAuth({
     database: prismaAdapter(prisma, {
         provider: "postgresql", // or "mysql", "postgresql", ...etc
@@ -41,7 +46,7 @@ export const auth = betterAuth({
                     onSubscriptionActive: async (payload) => {
                         const customerId = payload.data.customerId;
 
-                        // 
+                        // Find user by Polar customer ID and update to PRO tier
                         const user = await prisma.user.findUnique({
                             where: {
                                 polarCustomerId: customerId
@@ -55,7 +60,7 @@ export const auth = betterAuth({
                     onSubscriptionCanceled: async (payload) => {
                         const customerId = payload.data.customerId;
 
-                        // 
+                        // Find user and mark subscription as canceled
                         const user = await prisma.user.findUnique({
                             where: {
                                 polarCustomerId: customerId
@@ -69,7 +74,7 @@ export const auth = betterAuth({
                     onSubscriptionRevoked: async (payload) => {
                         const customerId = payload.data.customerId;
 
-                        // 
+                        // Find user and downgrade to FREE tier
                         const user = await prisma.user.findUnique({
                             where: {
                                 polarCustomerId: customerId
@@ -80,7 +85,9 @@ export const auth = betterAuth({
                             await updateUserTier(user.id, "FREE", "EXPIRED")
                         }
                     },
-                    onOrderPaid: async () => { },
+                    onOrderPaid: async () => {
+                        // Handle order payment if needed
+                    },
                     onCustomerCreated: async (payload) => {
                         const user = await prisma.user.findUnique({
                             where:{

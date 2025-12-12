@@ -2,8 +2,12 @@ import prisma from "@/lib/db";
 import { inngest } from "../client";
 import { getRepoFileContents } from "@/module/github/lib/github";
 import { indexCodebase } from "@/module/ai/lib/rag";
-import { success } from "zod";
 
+/**
+ * Inngest function to index a repository for RAG
+ * Fetches all files from the repository and generates embeddings
+ * @event repository.connected
+ */
 export const indexRepo = inngest.createFunction(
   {id:"index-repo"},
   {event:"repository.connected"},
